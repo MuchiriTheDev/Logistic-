@@ -1,0 +1,416 @@
+---
+title: "Classification Models"
+author: "Muchiri Mwangi"
+format: pdf
+editor: visual
+---
+
+## Introduction to Classification
+
+-   **Definition**: Classification is the task of predicting **discrete labels (categories)** rather than continuous outcomes.
+
+-   Unlike regression, where output is a **real number**, classification predicts **class membership**.
+
+Examples:
+
+-   **Binary classification**: spam vs. not spam, fraud vs. not fraud, sick vs. healthy
+
+-   **Multiclass classification**: handwritten digits (0–9), flower types in the Iris dataset.
+
+-   **Multi-label classification**: one instance can belong to multiple categories (e.g., a movie tagged as both “Action” and “Comedy”).\
+
+### Types of Classification Problems
+
+### Binary Classification
+
+-   Output has **two categories**.
+
+-   Example: predict if a patient has **cancer (Yes/No)**.
+
+-   Evaluation is easier (confusion matrix with 2×2 table).
+
+### Multiclass Classification
+
+-   Output has **more than two classes**.
+
+-   Example: classify an image as **cat, dog, or bird**.
+
+-   Models often use **one-vs-all** or **softmax functions**.
+
+### Multi-label Classification
+
+-   An instance may belong to **multiple classes at once**.
+
+-   Example: a photo could be tagged as **“beach” + “sunset” + “people”**.\
+
+## Types of Classification Models
+
+### 1. Logistic Regression
+
+#### Understanding Logistic Regression
+
+-   Unlike **linear regression** (predicts numbers), logistic regression predicts **probabilities** of being in a class (e.g., 0 or 1).
+
+-   It uses the **logit function**:
+
+-   `p` = probability of class = 1.
+
+<!-- -->
+
+-   After fitting, we set a **threshold** (commonly 0.5) to decide:
+
+    -   If probability ≥ 0.5 → predict 1
+
+    -   If probability \< 0.5 → predict 0
+
+#### Example Dataset: `mtcars`
+
+-   **Response Variable**: `am` (0 = automatic, 1 = manual)
+
+-   **Predictors**: `wt` (weight), `hp` (horsepower)
+
+#### Inspect dataset
+
+```{r}
+head(mtcars)
+```
+
+#### Fitting a Logistic Regression Model
+
+```{r}
+# Fit logistic regression
+model_log <- glm(am ~ wt + hp, data = mtcars, family = binomial)
+
+# Summary of model
+summary(model_log)
+
+```
+
+**Explanation**:
+
+-   `glm(..., family = binomial)` tells R to use logistic regression.
+
+-   Output shows **coefficients** (in log-odds).
+
+-   **Columns explained**:
+
+    -   **Estimate** → the model’s coefficients (in log-odds).
+
+    -   **Std. Error** → uncertainty of the estimate.
+
+    -   **z value** = Estimate / Std. Error → test statistic.
+
+    -   **Pr(\>\|z\|)** → p-value (probability the coefficient is “just noise”).
+
+    -   **Stars** (\*, \*\*, \***)** → significance codes (smaller p-value = more stars).
+
+    ```         
+    **Interpretation**:
+    ```
+
+    <!-- -->
+
+    -   Intercept (18.87): baseline log-odds when `wt=0` and `hp=0`. (Not directly meaningful because cars can’t have `wt=0` and `hp=0`, but necessary for the math.)
+
+    -   `wt = -8.08`: heavier cars are **much less likely** to be manual.
+
+    -   `hp = +0.036`: more horsepower increases likelihood of manual.
+
+-   **Null deviance**: error if we used only the intercept (no predictors).
+
+<!-- -->
+
+-   **Residual deviance**: error after adding predictors (`wt` and `hp`).
+
+<!-- -->
+
+-   **Lower is better** → adding `wt` and `hp` reduced error a lot (43 → 10).
+
+-   AIC = Akaike Information Criterion (smaller = better).
+
+<!-- -->
+
+-   Used for comparing models: lower AIC → better model fit (but be careful, don’t compare AICs across totally different datasets).
+
+```         
+**Number Of Iterations**
+```
+
+-   Tells us how many steps the algorithm needed to converge on a solution.
+
+-   Usually a small number (\<25) is good.
+
+#### Interpreting Coefficients
+
+Suppose we see output like:
+
+-   Intercept (12.04): baseline log-odds when predictors = 0.
+
+<!-- -->
+
+-   Weight (−4.00): heavier cars → less likely to have manual transmission.
+
+<!-- -->
+
+-   Horsepower (+0.02): more horsepower → more likely manual.
+
+To make interpretation easier, convert coefficients to **odds ratios**:
+
+```{r}
+exp(coef(model_log))
+```
+
+This shows the **multiplicative effect** on odds for each unit change in predictor.
+
+-   `wt`: exp(-8.08) ≈ 0.0003 → as weight increases by 1 (1000 lbs), odds of manual drop a lot.
+
+<!-- -->
+
+-   `hp`: exp(0.036) ≈ 1.037 → each extra unit of horsepower increases odds of manual by 3.7%.
+
+#### Making Predictions
+
+```{r}
+# Predict probabilities
+pred_prob <- predict(model_log, type = "response")
+(pred_prob)
+
+# Convert probabilities into classes (0 or 1)
+pred_class <- ifelse(pred_prob > 0.5, 1, 0)
+
+# See first 10 predictions
+data.frame(Actual = mtcars$am, Predicted = pred_class, Probability = round(pred_prob, 3))
+
+```
+
+**Explanation**:
+
+-   `type="response"` gives probabilities between 0 and 1.
+
+-   `ifelse()` converts probabilities to **predicted classes**.
+
+#### Evaluating Model Performance
+
+##### Confusion Matrix
+
+```{r}
+library(caret)
+
+confusionMatrix(as.factor(pred_class), as.factor(mtcars$am))
+
+```
+
+This gives:
+
+-   **Accuracy** (overall correctness).
+
+-   **Sensitivity (Recall)** = correctly predicted manuals.
+
+-   **Specificity** = correctly predicted automatics.
+
+Confusion Matrix Table layout:
+
+-   **Rows (Prediction)** = what the model predicted.
+
+-   **Columns (Reference)** = the actual truth.
+
+-   So:
+
+    -   **18** = correctly predicted automatic cars (True Negatives, TN).
+
+    -   **12** = correctly predicted manual cars (True Positives, TP).
+
+    -   **1** (top-right) = model predicted 0 (automatic) but it was actually 1 (manual) → False Negative.
+
+    -   **1** (bottom-left) = model predicted 1 (manual) but it was actually 0 (automatic) → False Positive.
+
+The model got **30 out of 32 correct**.
+
+-   Accuracy = (TN + TP) / Total = (18+12)/32 = 0.9375 → 93.75% correct.
+
+-   95% CI = confidence interval → we’re 95% sure true accuracy lies between \~79% and 99%.
+
+-   No Information Rate
+
+    -   NIR = accuracy if we always guessed the **majority class** (here, class 0 → automatics).
+
+    <!-- -->
+
+    -   If we predicted all cars as automatic, accuracy would be 59.4%.
+
+    <!-- -->
+
+    -   Our model is **much better** (94%), and p-value confirms it’s **statistically significant**.
+
+-   Kappa
+
+    -   Kappa measures agreement between predictions and truth, correcting for random chance.
+
+    <!-- -->
+
+    -    0.87 = **very strong agreement** (ranges from 0 to 1).
+
+-    McNemar’s Test
+
+    -   Tests whether there’s bias (systematic error) in predictions.
+
+    <!-- -->
+
+    -    p-value = 1 → no evidence of bias, model misclassifies both classes equally.
+
+-   Sensitivity & Specificity
+
+    -   Sensitivity (a.k.a Recall, True Positive Rate): For class `0` → 18/19 = 94.7%.\
+        → When the truth is 0, model correctly says 0 about 95% of the time
+
+    <!-- -->
+
+    -   Specificity: For class `1` → 12/13 = 92.3%.\
+        → When the truth is 1, model correctly says 1 about 92% of the time.
+
+-    Predictive Values
+
+    -   Precision for positive class (0): 18/19 = 94.7%.
+
+    <!-- -->
+
+    -   Precision for negative class (1): 12/13 = 92.3%.
+
+    -   Tells us how **trustworthy** predictions are.
+
+#### ROC Curve and AUC
+
+```{r}
+library(pROC)
+
+roc_obj <- roc(mtcars$am, pred_prob)
+plot(roc_obj, col = "blue")
+auc(roc_obj)
+
+```
+
+### What is an ROC curve?
+
+-    ROC = **Receiver Operating Characteristic** curve.
+
+-   It plots the **trade-off** between:
+
+    -    **True Positive Rate (Sensitivity)** → correctly predicting manuals.
+
+    -    **False Positive Rate (1 − Specificity)** → incorrectly predicting manuals when it’s actually automatic.
+
+-    The closer the curve hugs the **top-left corner**, the better the model.
+
+### What does “Area under the curve: 0.9838” mean?
+
+-    **AUC (Area Under Curve)** = 0.9838 → **98.4%**.
+
+-    AUC measures the model’s ability to separate classes.
+
+    -    0.5 → no discrimination (random guessing).
+
+    -    0.7–0.8 → acceptable.
+
+    -    0.8–0.9 → excellent.
+
+    -   0.9–1.0 → outstanding.
+
+Your model’s AUC = **0.984**, which is **near-perfect discrimination** between automatic (0) and manual (1) cars.
+
+### Setting levels: control = 0, case = 1
+
+-   ROC curve requires you to define which class is **positive** (the "case").
+
+-   By default:
+
+    -   `0` = control (automatic)
+
+    -   `1` = case (manual).
+
+-    So the ROC is measuring how well the model distinguishes **manuals** from **automatics**.
+
+    ###  “Setting direction: controls \< cases”
+
+-    Means the model is treating higher predicted probabilities as indicating **manuals (1)**.
+
+-    This is consistent: if probability of `am=1` is higher, it predicts manual.
+
+#### Bottom Line
+
+-   Your logistic regression model **almost perfectly separates automatics from manuals**.
+
+-   AUC = **0.984** shows the model is extremely powerful.
+
+-   The ROC curve would look like a sharp line rising to the top-left corner, almost touching the axes.
+
+#### Model Diagnostics
+
+#### 1. Pseudo R-squared
+
+```{r}
+library(pscl)
+pR2(model_log)
+```
+
+-   Similar to R² in linear regression but adapted for logistic models.
+-   Shows how much variation is explained by the model.
+
+#### Checking Multicollinearity
+
+```{r}
+library(car)
+vif(model_log)
+```
+
+High **VIF (\> 5 or 10)** = multicollinearity issue (predictors too correlated).
+
+###  What is VIF (Variance Inflation Factor)?
+
+-    VIF checks for **multicollinearity** (when predictors are correlated with each other).
+
+where R2R^2R2 is how much a predictor is explained by the other predictors.
+
+####  How to Interpret
+
+-    **VIF = 1** → No correlation with other predictors.
+
+-    **VIF \< 5** → Generally safe (little to no multicollinearity).
+
+-   **VIF ≥ 10** → Problematic (strong collinearity, unreliable coefficients).
+
+#### Our case
+
+-   Both **`wt`** and **`hp`** have **VIF ≈ 2.44**.
+
+-   This means:
+
+    -    They are somewhat correlated but **not dangerously so**.
+
+    -   The logistic regression model (`am ~ wt + hp`) is reliable.
+
+    -    You don’t need to drop predictors due to multicollinearity.
+
+#### Predicting New Data
+
+```{r}
+# Example new car with weight=3, hp=120
+new_car <- data.frame(wt = 5, hp = 120)
+new_car
+
+# Predict probability of being manual
+predict(model_log, new_car, type = "response")
+```
+
+### Summary: Logistic Regression in Practice
+
+-   Use `glm(..., family=binomial)` for logistic regression.
+
+-   Interpret coefficients as **log-odds**, convert with `exp()` for **odds ratios**.
+
+-   Predict using `predict(..., type="response")`
+
+-   Evaluate with **confusion matrix, ROC curve, AUC, pseudo-R²**.
+
+-   Beware of **multicollinearity** (use VIF).
+
+-   Very useful for binary outcomes (yes/no, pass/fail, default/no default).

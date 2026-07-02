@@ -1,0 +1,1078 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.7.32">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="author" content="Muchiri Mwangi">
+
+<title>Classification Models</title>
+<style>
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="Classification Models (Logisitic Regression)_files/libs/clipboard/clipboard.min.js"></script>
+<script src="Classification Models (Logisitic Regression)_files/libs/quarto-html/quarto.js" type="module"></script>
+<script src="Classification Models (Logisitic Regression)_files/libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="Classification Models (Logisitic Regression)_files/libs/quarto-html/popper.min.js"></script>
+<script src="Classification Models (Logisitic Regression)_files/libs/quarto-html/tippy.umd.min.js"></script>
+<script src="Classification Models (Logisitic Regression)_files/libs/quarto-html/anchor.min.js"></script>
+<link href="Classification Models (Logisitic Regression)_files/libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="Classification Models (Logisitic Regression)_files/libs/quarto-html/quarto-syntax-highlighting-37eea08aefeeee20ff55810ff984fec1.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="Classification Models (Logisitic Regression)_files/libs/bootstrap/bootstrap.min.js"></script>
+<link href="Classification Models (Logisitic Regression)_files/libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="Classification Models (Logisitic Regression)_files/libs/bootstrap/bootstrap-bb462d781dde1847d9e3ccf7736099dd.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+
+
+</head>
+
+<body class="fullcontent quarto-light">
+
+<div id="quarto-content" class="page-columns page-rows-contents page-layout-article">
+
+<main class="content" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">Classification Models</h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    <div>
+    <div class="quarto-title-meta-heading">Author</div>
+    <div class="quarto-title-meta-contents">
+             <p>Muchiri Mwangi </p>
+          </div>
+  </div>
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<section id="classification-models-with-r-code" class="level1">
+<h1>Classification Models with R Code</h1>
+<section id="introduction-to-classification" class="level2">
+<h2 class="anchored" data-anchor-id="introduction-to-classification">Introduction to Classification</h2>
+<ul>
+<li><p><strong>Definition</strong>: Classification is the task of predicting <strong>discrete labels (categories)</strong> rather than continuous outcomes.</p></li>
+<li><p>Unlike regression, where output is a <strong>real number</strong>, classification predicts <strong>class membership</strong>.</p></li>
+</ul>
+<p>Examples:</p>
+<ul>
+<li><p><strong>Binary classification</strong>: spam vs.&nbsp;not spam, fraud vs.&nbsp;not fraud, sick vs.&nbsp;healthy</p></li>
+<li><p><strong>Multiclass classification</strong>: handwritten digits (0–9), flower types in the Iris dataset.</p></li>
+<li><p><strong>Multi-label classification</strong>: one instance can belong to multiple categories (e.g., a movie tagged as both “Action” and “Comedy”).<br>
+</p></li>
+</ul>
+<section id="types-of-classification-problems" class="level3">
+<h3 class="anchored" data-anchor-id="types-of-classification-problems">Types of Classification Problems</h3>
+</section>
+<section id="binary-classification" class="level3">
+<h3 class="anchored" data-anchor-id="binary-classification">Binary Classification</h3>
+<ul>
+<li><p>Output has <strong>two categories</strong>.</p></li>
+<li><p>Example: predict if a patient has <strong>cancer (Yes/No)</strong>.</p></li>
+<li><p>Evaluation is easier (confusion matrix with 2×2 table).</p></li>
+</ul>
+</section>
+<section id="multiclass-classification" class="level3">
+<h3 class="anchored" data-anchor-id="multiclass-classification">Multiclass Classification</h3>
+<ul>
+<li><p>Output has <strong>more than two classes</strong>.</p></li>
+<li><p>Example: classify an image as <strong>cat, dog, or bird</strong>.</p></li>
+<li><p>Models often use <strong>one-vs-all</strong> or <strong>softmax functions</strong>.</p></li>
+</ul>
+</section>
+<section id="multi-label-classification" class="level3">
+<h3 class="anchored" data-anchor-id="multi-label-classification">Multi-label Classification</h3>
+<ul>
+<li><p>An instance may belong to <strong>multiple classes at once</strong>.</p></li>
+<li><p>Example: a photo could be tagged as <strong>“beach” + “sunset” + “people”</strong>.<br>
+</p></li>
+</ul>
+</section>
+</section>
+<section id="types-of-classification-models" class="level2">
+<h2 class="anchored" data-anchor-id="types-of-classification-models">Types of Classification Models</h2>
+<section id="logistic-regression" class="level3">
+<h3 class="anchored" data-anchor-id="logistic-regression">1. Logistic Regression</h3>
+<section id="understanding-logistic-regression" class="level4">
+<h4 class="anchored" data-anchor-id="understanding-logistic-regression">Understanding Logistic Regression</h4>
+<ul>
+<li><p>Unlike <strong>linear regression</strong> (predicts numbers), logistic regression predicts <strong>probabilities</strong> of being in a class (e.g., 0 or 1).</p></li>
+<li><p>It uses the <strong>logit function</strong>:</p></li>
+<li><p><code>p</code> = probability of class = 1.</p></li>
+</ul>
+<!-- -->
+<ul>
+<li><p>After fitting, we set a <strong>threshold</strong> (commonly 0.5) to decide:</p>
+<ul>
+<li><p>If probability ≥ 0.5 → predict 1</p></li>
+<li><p>If probability &lt; 0.5 → predict 0</p></li>
+</ul></li>
+</ul>
+</section>
+<section id="example-dataset-mtcars" class="level4">
+<h4 class="anchored" data-anchor-id="example-dataset-mtcars">Example Dataset: <code>mtcars</code></h4>
+<ul>
+<li><p><strong>Response Variable</strong>: <code>am</code> (0 = automatic, 1 = manual)</p></li>
+<li><p><strong>Predictors</strong>: <code>wt</code> (weight), <code>hp</code> (horsepower)</p></li>
+</ul>
+</section>
+<section id="inspect-dataset" class="level4">
+<h4 class="anchored" data-anchor-id="inspect-dataset">Inspect dataset</h4>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(mtcars)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>                   mpg cyl disp  hp drat    wt  qsec vs am gear carb
+Mazda RX4         21.0   6  160 110 3.90 2.620 16.46  0  1    4    4
+Mazda RX4 Wag     21.0   6  160 110 3.90 2.875 17.02  0  1    4    4
+Datsun 710        22.8   4  108  93 3.85 2.320 18.61  1  1    4    1
+Hornet 4 Drive    21.4   6  258 110 3.08 3.215 19.44  1  0    3    1
+Hornet Sportabout 18.7   8  360 175 3.15 3.440 17.02  0  0    3    2
+Valiant           18.1   6  225 105 2.76 3.460 20.22  1  0    3    1</code></pre>
+</div>
+</div>
+</section>
+<section id="fitting-a-logistic-regression-model" class="level4">
+<h4 class="anchored" data-anchor-id="fitting-a-logistic-regression-model">Fitting a Logistic Regression Model</h4>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Fit logistic regression</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>model_log <span class="ot">&lt;-</span> <span class="fu">glm</span>(am <span class="sc">~</span> wt <span class="sc">+</span> hp, <span class="at">data =</span> mtcars, <span class="at">family =</span> binomial)</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a><span class="co"># Summary of model</span></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(model_log)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+Call:
+glm(formula = am ~ wt + hp, family = binomial, data = mtcars)
+
+Coefficients:
+            Estimate Std. Error z value Pr(&gt;|z|)   
+(Intercept) 18.86630    7.44356   2.535  0.01126 * 
+wt          -8.08348    3.06868  -2.634  0.00843 **
+hp           0.03626    0.01773   2.044  0.04091 * 
+---
+Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+
+(Dispersion parameter for binomial family taken to be 1)
+
+    Null deviance: 43.230  on 31  degrees of freedom
+Residual deviance: 10.059  on 29  degrees of freedom
+AIC: 16.059
+
+Number of Fisher Scoring iterations: 8</code></pre>
+</div>
+</div>
+<p><strong>Explanation</strong>:</p>
+<ul>
+<li><p><code>glm(..., family = binomial)</code> tells R to use logistic regression.</p></li>
+<li><p>Output shows <strong>coefficients</strong> (in log-odds).</p></li>
+<li><p><strong>Columns explained</strong>:</p>
+<ul>
+<li><p><strong>Estimate</strong> → the model’s coefficients (in log-odds).</p></li>
+<li><p><strong>Std. Error</strong> → uncertainty of the estimate.</p></li>
+<li><p><strong>z value</strong> = Estimate / Std. Error → test statistic.</p></li>
+<li><p><strong>Pr(&gt;|z|)</strong> → p-value (probability the coefficient is “just noise”).</p></li>
+<li><p><strong>Stars</strong> (*, **, *<strong>)</strong> → significance codes (smaller p-value = more stars).</p></li>
+</ul>
+<pre><code>**Interpretation**:</code></pre>
+<!-- -->
+<ul>
+<li><p>Intercept (18.87): baseline log-odds when <code>wt=0</code> and <code>hp=0</code>. (Not directly meaningful because cars can’t have <code>wt=0</code> and <code>hp=0</code>, but necessary for the math.)</p></li>
+<li><p><code>wt = -8.08</code>: heavier cars are <strong>much less likely</strong> to be manual.</p></li>
+<li><p><code>hp = +0.036</code>: more horsepower increases likelihood of manual.</p></li>
+</ul></li>
+<li><p><strong>Null deviance</strong>: error if we used only the intercept (no predictors).</p></li>
+</ul>
+<!-- -->
+<ul>
+<li><strong>Residual deviance</strong>: error after adding predictors (<code>wt</code> and <code>hp</code>).</li>
+</ul>
+<!-- -->
+<ul>
+<li><p><strong>Lower is better</strong> → adding <code>wt</code> and <code>hp</code> reduced error a lot (43 → 10).</p></li>
+<li><p>AIC = Akaike Information Criterion (smaller = better).</p></li>
+</ul>
+<!-- -->
+<ul>
+<li>Used for comparing models: lower AIC → better model fit (but be careful, don’t compare AICs across totally different datasets).</li>
+</ul>
+<pre><code>**Number Of Iterations**</code></pre>
+<ul>
+<li><p>Tells us how many steps the algorithm needed to converge on a solution.</p></li>
+<li><p>Usually a small number (&lt;25) is good.</p></li>
+</ul>
+</section>
+<section id="interpreting-coefficients" class="level4">
+<h4 class="anchored" data-anchor-id="interpreting-coefficients">Interpreting Coefficients</h4>
+<p>Suppose we see output like:</p>
+<ul>
+<li>Intercept (12.04): baseline log-odds when predictors = 0.</li>
+</ul>
+<!-- -->
+<ul>
+<li>Weight (−4.00): heavier cars → less likely to have manual transmission.</li>
+</ul>
+<!-- -->
+<ul>
+<li>Horsepower (+0.02): more horsepower → more likely manual.</li>
+</ul>
+<p>To make interpretation easier, convert coefficients to <strong>odds ratios</strong>:</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="fu">exp</span>(<span class="fu">coef</span>(model_log))</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code> (Intercept)           wt           hp 
+1.561455e+08 3.085967e-04 1.036921e+00 </code></pre>
+</div>
+</div>
+<p>This shows the <strong>multiplicative effect</strong> on odds for each unit change in predictor.</p>
+<ul>
+<li><code>wt</code>: exp(-8.08) ≈ 0.0003 → as weight increases by 1 (1000 lbs), odds of manual drop a lot.</li>
+</ul>
+<!-- -->
+<ul>
+<li><code>hp</code>: exp(0.036) ≈ 1.037 → each extra unit of horsepower increases odds of manual by 3.7%.</li>
+</ul>
+</section>
+<section id="making-predictions" class="level4">
+<h4 class="anchored" data-anchor-id="making-predictions">Making Predictions</h4>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb9"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Predict probabilities</span></span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>pred_prob <span class="ot">&lt;-</span> <span class="fu">predict</span>(model_log, <span class="at">type =</span> <span class="st">"response"</span>)</span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>(pred_prob)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>          Mazda RX4       Mazda RX4 Wag          Datsun 710      Hornet 4 Drive 
+       8.423355e-01        4.047825e-01        9.702408e-01        4.172803e-02 
+  Hornet Sportabout             Valiant          Duster 360           Merc 240D 
+       6.938812e-02        4.988159e-03        2.480412e-01        9.265579e-03 
+           Merc 230            Merc 280           Merc 280C          Merc 450SE 
+       4.099813e-02        1.119071e-02        1.119071e-02        5.486846e-04 
+         Merc 450SL         Merc 450SLC  Cadillac Fleetwood Lincoln Continental 
+       8.500812e-03        5.690614e-03        9.787752e-08        3.445824e-08 
+  Chrysler Imperial            Fiat 128         Honda Civic      Toyota Corolla 
+       1.124127e-07        9.699832e-01        9.995459e-01        9.983241e-01 
+      Toyota Corona    Dodge Challenger         AMC Javelin          Camaro Z28 
+       9.210955e-01        1.553207e-02        3.041008e-02        3.585962e-02 
+   Pontiac Firebird           Fiat X1-9       Porsche 914-2        Lotus Europa 
+       2.815112e-03        9.963800e-01        9.923618e-01        9.999782e-01 
+     Ford Pantera L        Ferrari Dino       Maserati Bora          Volvo 142E 
+       9.433828e-01        9.437365e-01        8.960342e-01        5.856710e-01 </code></pre>
+</div>
+<div class="sourceCode cell-code" id="cb11"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Convert probabilities into classes (0 or 1)</span></span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>pred_class <span class="ot">&lt;-</span> <span class="fu">ifelse</span>(pred_prob <span class="sc">&gt;</span> <span class="fl">0.5</span>, <span class="dv">1</span>, <span class="dv">0</span>)</span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a><span class="co"># See first 10 predictions</span></span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a><span class="fu">data.frame</span>(<span class="at">Actual =</span> mtcars<span class="sc">$</span>am, <span class="at">Predicted =</span> pred_class, <span class="at">Probability =</span> <span class="fu">round</span>(pred_prob, <span class="dv">3</span>))</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>                    Actual Predicted Probability
+Mazda RX4                1         1       0.842
+Mazda RX4 Wag            1         0       0.405
+Datsun 710               1         1       0.970
+Hornet 4 Drive           0         0       0.042
+Hornet Sportabout        0         0       0.069
+Valiant                  0         0       0.005
+Duster 360               0         0       0.248
+Merc 240D                0         0       0.009
+Merc 230                 0         0       0.041
+Merc 280                 0         0       0.011
+Merc 280C                0         0       0.011
+Merc 450SE               0         0       0.001
+Merc 450SL               0         0       0.009
+Merc 450SLC              0         0       0.006
+Cadillac Fleetwood       0         0       0.000
+Lincoln Continental      0         0       0.000
+Chrysler Imperial        0         0       0.000
+Fiat 128                 1         1       0.970
+Honda Civic              1         1       1.000
+Toyota Corolla           1         1       0.998
+Toyota Corona            0         1       0.921
+Dodge Challenger         0         0       0.016
+AMC Javelin              0         0       0.030
+Camaro Z28               0         0       0.036
+Pontiac Firebird         0         0       0.003
+Fiat X1-9                1         1       0.996
+Porsche 914-2            1         1       0.992
+Lotus Europa             1         1       1.000
+Ford Pantera L           1         1       0.943
+Ferrari Dino             1         1       0.944
+Maserati Bora            1         1       0.896
+Volvo 142E               1         1       0.586</code></pre>
+</div>
+</div>
+<p><strong>Explanation</strong>:</p>
+<ul>
+<li><p><code>type="response"</code> gives probabilities between 0 and 1.</p></li>
+<li><p><code>ifelse()</code> converts probabilities to <strong>predicted classes</strong>.</p></li>
+</ul>
+</section>
+<section id="evaluating-model-performance" class="level4">
+<h4 class="anchored" data-anchor-id="evaluating-model-performance">Evaluating Model Performance</h4>
+<section id="confusion-matrix" class="level5">
+<h5 class="anchored" data-anchor-id="confusion-matrix">Confusion Matrix</h5>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb13"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(caret)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stderr">
+<pre><code>Loading required package: ggplot2</code></pre>
+</div>
+<div class="cell-output cell-output-stderr">
+<pre><code>Loading required package: lattice</code></pre>
+</div>
+<div class="sourceCode cell-code" id="cb16"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="fu">confusionMatrix</span>(<span class="fu">as.factor</span>(pred_class), <span class="fu">as.factor</span>(mtcars<span class="sc">$</span>am))</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Confusion Matrix and Statistics
+
+          Reference
+Prediction  0  1
+         0 18  1
+         1  1 12
+                                          
+               Accuracy : 0.9375          
+                 95% CI : (0.7919, 0.9923)
+    No Information Rate : 0.5938          
+    P-Value [Acc &gt; NIR] : 1.452e-05       
+                                          
+                  Kappa : 0.8704          
+                                          
+ Mcnemar's Test P-Value : 1               
+                                          
+            Sensitivity : 0.9474          
+            Specificity : 0.9231          
+         Pos Pred Value : 0.9474          
+         Neg Pred Value : 0.9231          
+             Prevalence : 0.5938          
+         Detection Rate : 0.5625          
+   Detection Prevalence : 0.5938          
+      Balanced Accuracy : 0.9352          
+                                          
+       'Positive' Class : 0               
+                                          </code></pre>
+</div>
+</div>
+<p>This gives:</p>
+<ul>
+<li><p><strong>Accuracy</strong> (overall correctness).</p></li>
+<li><p><strong>Sensitivity (Recall)</strong> = correctly predicted manuals.</p></li>
+<li><p><strong>Specificity</strong> = correctly predicted automatics.</p></li>
+</ul>
+<p>Confusion Matrix Table layout:</p>
+<ul>
+<li><p><strong>Rows (Prediction)</strong> = what the model predicted.</p></li>
+<li><p><strong>Columns (Reference)</strong> = the actual truth.</p></li>
+<li><p>So:</p>
+<ul>
+<li><p><strong>18</strong> = correctly predicted automatic cars (True Negatives, TN).</p></li>
+<li><p><strong>12</strong> = correctly predicted manual cars (True Positives, TP).</p></li>
+<li><p><strong>1</strong> (top-right) = model predicted 0 (automatic) but it was actually 1 (manual) → False Negative.</p></li>
+<li><p><strong>1</strong> (bottom-left) = model predicted 1 (manual) but it was actually 0 (automatic) → False Positive.</p></li>
+</ul></li>
+</ul>
+<p>The model got <strong>30 out of 32 correct</strong>.</p>
+<ul>
+<li><p>Accuracy = (TN + TP) / Total = (18+12)/32 = 0.9375 → 93.75% correct.</p></li>
+<li><p>95% CI = confidence interval → we’re 95% sure true accuracy lies between ~79% and 99%.</p></li>
+<li><p>No Information Rate</p>
+<ul>
+<li>NIR = accuracy if we always guessed the <strong>majority class</strong> (here, class 0 → automatics).</li>
+</ul>
+<!-- -->
+<ul>
+<li>If we predicted all cars as automatic, accuracy would be 59.4%.</li>
+</ul>
+<!-- -->
+<ul>
+<li>Our model is <strong>much better</strong> (94%), and p-value confirms it’s <strong>statistically significant</strong>.</li>
+</ul></li>
+<li><p>Kappa</p>
+<ul>
+<li>Kappa measures agreement between predictions and truth, correcting for random chance.</li>
+</ul>
+<!-- -->
+<ul>
+<li>0.87 = <strong>very strong agreement</strong> (ranges from 0 to 1).</li>
+</ul></li>
+<li><p>McNemar’s Test</p></li>
+</ul>
+<pre><code>-   Tests whether there’s bias (systematic error) in predictions.
+
+&lt;!-- --&gt;
+
+-    p-value = 1 → no evidence of bias, model misclassifies both classes equally.</code></pre>
+<ul>
+<li><p>Sensitivity &amp; Specificity</p>
+<ul>
+<li>Sensitivity (a.k.a Recall, True Positive Rate): For class <code>0</code> → 18/19 = 94.7%.<br>
+→ When the truth is 0, model correctly says 0 about 95% of the time</li>
+</ul>
+<!-- -->
+<ul>
+<li>Specificity: For class <code>1</code> → 12/13 = 92.3%.<br>
+→ When the truth is 1, model correctly says 1 about 92% of the time.</li>
+</ul></li>
+<li><p>Predictive Values</p></li>
+</ul>
+<pre><code>-   Precision for positive class (0): 18/19 = 94.7%.
+
+&lt;!-- --&gt;
+
+-   Precision for negative class (1): 12/13 = 92.3%.
+
+-   Tells us how **trustworthy** predictions are.</code></pre>
+</section>
+</section>
+<section id="roc-curve-and-auc" class="level4">
+<h4 class="anchored" data-anchor-id="roc-curve-and-auc">ROC Curve and AUC</h4>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb20"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(pROC)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stderr">
+<pre><code>Type 'citation("pROC")' for a citation.</code></pre>
+</div>
+<div class="cell-output cell-output-stderr">
+<pre><code>
+Attaching package: 'pROC'</code></pre>
+</div>
+<div class="cell-output cell-output-stderr">
+<pre><code>The following objects are masked from 'package:stats':
+
+    cov, smooth, var</code></pre>
+</div>
+<div class="sourceCode cell-code" id="cb24"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a>roc_obj <span class="ot">&lt;-</span> <span class="fu">roc</span>(mtcars<span class="sc">$</span>am, pred_prob)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stderr">
+<pre><code>Setting levels: control = 0, case = 1</code></pre>
+</div>
+<div class="cell-output cell-output-stderr">
+<pre><code>Setting direction: controls &lt; cases</code></pre>
+</div>
+<div class="sourceCode cell-code" id="cb27"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb27-1"><a href="#cb27-1" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(roc_obj, <span class="at">col =</span> <span class="st">"blue"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="Classification-Models--Logisitic-Regression-_files/figure-html/unnamed-chunk-6-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+<div class="sourceCode cell-code" id="cb28"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb28-1"><a href="#cb28-1" aria-hidden="true" tabindex="-1"></a><span class="fu">auc</span>(roc_obj)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Area under the curve: 0.9838</code></pre>
+</div>
+</div>
+</section>
+</section>
+<section id="what-is-an-roc-curve" class="level3">
+<h3 class="anchored" data-anchor-id="what-is-an-roc-curve">What is an ROC curve?</h3>
+<ul>
+<li><p>ROC = <strong>Receiver Operating Characteristic</strong> curve.</p></li>
+<li><p>It plots the <strong>trade-off</strong> between:</p>
+<ul>
+<li><p><strong>True Positive Rate (Sensitivity)</strong> → correctly predicting manuals.</p></li>
+<li><p><strong>False Positive Rate (1 − Specificity)</strong> → incorrectly predicting manuals when it’s actually automatic.</p></li>
+</ul></li>
+<li><p>The closer the curve hugs the <strong>top-left corner</strong>, the better the model.</p></li>
+</ul>
+</section>
+<section id="what-does-area-under-the-curve-0.9838-mean" class="level3">
+<h3 class="anchored" data-anchor-id="what-does-area-under-the-curve-0.9838-mean">What does “Area under the curve: 0.9838” mean?</h3>
+<ul>
+<li><p><strong>AUC (Area Under Curve)</strong> = 0.9838 → <strong>98.4%</strong>.</p></li>
+<li><p>AUC measures the model’s ability to separate classes.</p></li>
+</ul>
+<pre><code>-    0.5 → no discrimination (random guessing).
+
+-    0.7–0.8 → acceptable.
+
+-    0.8–0.9 → excellent.
+
+-   0.9–1.0 → outstanding.</code></pre>
+<p>Your model’s AUC = <strong>0.984</strong>, which is <strong>near-perfect discrimination</strong> between automatic (0) and manual (1) cars.</p>
+</section>
+<section id="setting-levels-control-0-case-1" class="level3">
+<h3 class="anchored" data-anchor-id="setting-levels-control-0-case-1">Setting levels: control = 0, case = 1</h3>
+<ul>
+<li><p>ROC curve requires you to define which class is <strong>positive</strong> (the “case”).</p></li>
+<li><p>By default:</p>
+<ul>
+<li><p><code>0</code> = control (automatic)</p></li>
+<li><p><code>1</code> = case (manual).</p></li>
+</ul></li>
+<li><p>So the ROC is measuring how well the model distinguishes <strong>manuals</strong> from <strong>automatics</strong>.</p></li>
+</ul>
+<pre><code>###  “Setting direction: controls \&lt; cases”</code></pre>
+<ul>
+<li><p>Means the model is treating higher predicted probabilities as indicating <strong>manuals (1)</strong>.</p></li>
+<li><p>This is consistent: if probability of <code>am=1</code> is higher, it predicts manual.</p></li>
+</ul>
+<section id="bottom-line" class="level4">
+<h4 class="anchored" data-anchor-id="bottom-line">Bottom Line</h4>
+<ul>
+<li><p>Your logistic regression model <strong>almost perfectly separates automatics from manuals</strong>.</p></li>
+<li><p>AUC = <strong>0.984</strong> shows the model is extremely powerful.</p></li>
+<li><p>The ROC curve would look like a sharp line rising to the top-left corner, almost touching the axes.</p></li>
+</ul>
+</section>
+<section id="model-diagnostics" class="level4">
+<h4 class="anchored" data-anchor-id="model-diagnostics">Model Diagnostics</h4>
+</section>
+<section id="pseudo-r-squared" class="level4">
+<h4 class="anchored" data-anchor-id="pseudo-r-squared">1. Pseudo R-squared</h4>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb32"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb32-1"><a href="#cb32-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(pscl)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stderr">
+<pre><code>Classes and Methods for R originally developed in the
+Political Science Computational Laboratory
+Department of Political Science
+Stanford University (2002-2015),
+by and under the direction of Simon Jackman.
+hurdle and zeroinfl functions by Achim Zeileis.</code></pre>
+</div>
+<div class="sourceCode cell-code" id="cb34"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb34-1"><a href="#cb34-1" aria-hidden="true" tabindex="-1"></a><span class="fu">pR2</span>(model_log)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>fitting null model for pseudo-r2</code></pre>
+</div>
+<div class="cell-output cell-output-stdout">
+<pre><code>        llh     llhNull          G2    McFadden        r2ML        r2CU 
+ -5.0295552 -21.6148666  33.1706228   0.7673104   0.6453351   0.8708970 </code></pre>
+</div>
+</div>
+<ul>
+<li>Similar to R² in linear regression but adapted for logistic models.</li>
+<li>Shows how much variation is explained by the model.</li>
+</ul>
+</section>
+<section id="checking-multicollinearity" class="level4">
+<h4 class="anchored" data-anchor-id="checking-multicollinearity">Checking Multicollinearity</h4>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb37"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb37-1"><a href="#cb37-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(car)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stderr">
+<pre><code>Loading required package: carData</code></pre>
+</div>
+<div class="sourceCode cell-code" id="cb39"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb39-1"><a href="#cb39-1" aria-hidden="true" tabindex="-1"></a><span class="fu">vif</span>(model_log)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>      wt       hp 
+2.444297 2.444297 </code></pre>
+</div>
+</div>
+<p>High <strong>VIF (&gt; 5 or 10)</strong> = multicollinearity issue (predictors too correlated).</p>
+</section>
+</section>
+<section id="what-is-vif-variance-inflation-factor" class="level3">
+<h3 class="anchored" data-anchor-id="what-is-vif-variance-inflation-factor">What is VIF (Variance Inflation Factor)?</h3>
+<ul>
+<li>VIF checks for <strong>multicollinearity</strong> (when predictors are correlated with each other).</li>
+</ul>
+<p>where R2R^2R2 is how much a predictor is explained by the other predictors.</p>
+<section id="how-to-interpret" class="level4">
+<h4 class="anchored" data-anchor-id="how-to-interpret">How to Interpret</h4>
+<ul>
+<li><p><strong>VIF = 1</strong> → No correlation with other predictors.</p></li>
+<li><p><strong>VIF &lt; 5</strong> → Generally safe (little to no multicollinearity).</p></li>
+<li><p><strong>VIF ≥ 10</strong> → Problematic (strong collinearity, unreliable coefficients).</p></li>
+</ul>
+</section>
+<section id="our-case" class="level4">
+<h4 class="anchored" data-anchor-id="our-case">Our case</h4>
+<ul>
+<li><p>Both <strong><code>wt</code></strong> and <strong><code>hp</code></strong> have <strong>VIF ≈ 2.44</strong>.</p></li>
+<li><p>This means:</p>
+<ul>
+<li><p>They are somewhat correlated but <strong>not dangerously so</strong>.</p></li>
+<li><p>The logistic regression model (<code>am ~ wt + hp</code>) is reliable.</p></li>
+<li><p>You don’t need to drop predictors due to multicollinearity.</p></li>
+</ul></li>
+</ul>
+</section>
+<section id="predicting-new-data" class="level4">
+<h4 class="anchored" data-anchor-id="predicting-new-data">Predicting New Data</h4>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb41"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb41-1"><a href="#cb41-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Example new car with weight=3, hp=120</span></span>
+<span id="cb41-2"><a href="#cb41-2" aria-hidden="true" tabindex="-1"></a>new_car <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">wt =</span> <span class="dv">5</span>, <span class="at">hp =</span> <span class="dv">120</span>)</span>
+<span id="cb41-3"><a href="#cb41-3" aria-hidden="true" tabindex="-1"></a>new_car</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>  wt  hp
+1  5 120</code></pre>
+</div>
+<div class="sourceCode cell-code" id="cb43"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb43-1"><a href="#cb43-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Predict probability of being manual</span></span>
+<span id="cb43-2"><a href="#cb43-2" aria-hidden="true" tabindex="-1"></a><span class="fu">predict</span>(model_log, new_car, <span class="at">type =</span> <span class="st">"response"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>           1 
+3.388119e-08 </code></pre>
+</div>
+</div>
+</section>
+</section>
+<section id="summary-logistic-regression-in-practice" class="level3">
+<h3 class="anchored" data-anchor-id="summary-logistic-regression-in-practice">Summary: Logistic Regression in Practice</h3>
+<ul>
+<li><p>Use <code>glm(..., family=binomial)</code> for logistic regression.</p></li>
+<li><p>Interpret coefficients as <strong>log-odds</strong>, convert with <code>exp()</code> for <strong>odds ratios</strong>.</p></li>
+<li><p>Predict using <code>predict(..., type="response")</code></p></li>
+<li><p>Evaluate with <strong>confusion matrix, ROC curve, AUC, pseudo-R²</strong>.</p></li>
+<li><p>Beware of <strong>multicollinearity</strong> (use VIF).</p></li>
+<li><p>Very useful for binary outcomes (yes/no, pass/fail, default/no default).</p></li>
+</ul>
+</section>
+</section>
+</section>
+
+</main>
+<!-- /main column -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+        const codeEl = trigger.previousElementSibling.cloneNode(true);
+        for (const childEl of codeEl.children) {
+          if (isCodeAnnotation(childEl)) {
+            childEl.remove();
+          }
+        }
+        return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+</div> <!-- /content -->
+
+
+
+
+</body></html>
